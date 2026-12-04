@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intranet Lume Estúdio</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f6f4f0; color: #26211c; }
+    header { background: #2b2118; color: #fff; padding: 28px 32px; border-bottom: 4px solid #e8a33d; }
+    header h1 { margin: 0 0 4px; font-size: 28px; }
+    header p { margin: 0; opacity: .85; }
+    main { max-width: 860px; margin: 28px auto; padding: 0 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    h2 { margin-top: 0; font-size: 18px; color: #7a4a0c; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ece6dd; }
+    th { background: #f3ede3; }
+    footer { text-align: center; font-size: 12px; color: #776; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Intranet Lume Estúdio</h1>
+    <p>Fotografia e vídeo: ensaios, eventos, produtos e produções institucionais</p>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Servidor Web em container Docker</h2>
+      <p>Esta página é servida pelo container <strong>lume-web</strong> (Nginx),
+         endereço <strong>192.168.30.20</strong>, acessível pelo nome
+         <strong>intranet.lume.local</strong> graças ao container de DNS.</p>
+    </div>
+    <div class="card">
+      <h2>Servidores e equipamentos (VLAN 30)</h2>
+      <table>
+        <tr><th>Nome</th><th>IP</th><th>Função</th></tr>
+        <tr><td>gateway.lume.local</td><td>192.168.30.1</td><td>Roteador/Firewall</td></tr>
+        <tr><td>switch.lume.local</td><td>192.168.30.2</td><td>Switch gerenciável</td></tr>
+        <tr><td>ap.lume.local</td><td>192.168.30.3</td><td>Access Point Wi-Fi</td></tr>
+        <tr><td>dns.lume.local</td><td>192.168.30.10</td><td>DNS</td></tr>
+        <tr><td>arquivos.lume.local</td><td>192.168.30.11</td><td>NAS (projetos de foto e vídeo)</td></tr>
+        <tr><td>intranet.lume.local</td><td>192.168.30.20</td><td>Servidor Web</td></tr>
+        <tr><td>dhcp.lume.local</td><td>192.168.30.30</td><td>DHCP</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Setores</h2>
+      <p>Administrativo (Direção e Atendimento) · Captação · Edição e Pós-produção</p>
+    </div>
+  </main>
+  <footer>Projeto AED Redes de Computadores II · Lume Estúdio</footer>
+</body>
+</html>

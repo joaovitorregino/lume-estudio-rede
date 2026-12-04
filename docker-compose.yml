@@ -1,0 +1,95 @@
+name: lume-estudio
+
+# Laboratório de serviços de rede do Lume Estúdio
+# - Rede "servidores" simula a VLAN 30 (192.168.30.0/24): DNS + Web
+# - Rede "lan_producao" simula a VLAN 20 (192.168.20.0/24): DHCP (perfil opcional "dhcp")
+
+services:
+  dns:
+    build: ./dnsmasq
+    container_name: lume-dns
+    command: ["-C", "/etc/dnsmasq.conf"]
+    volumes:
+      - ./dnsmasq/dns.conf:/etc/dnsmasq.conf:ro
+    ports:
+      - "5353:53/udp"   # 5353 no host para não conflitar com a porta 53 do Windows
+      - "5353:53/tcp"
+    cap_add:
+      - NET_ADMIN
+    networks:
+      servidores:
+        ipv4_address: 192.168.30.10
+    restart: unless-stopped
+
+  web:
+    image: nginx:alpine
+    container_name: lume-web
+    volumes:
+      - ./web/html:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    networks:
+      servidores:
+        ipv4_address: 192.168.30.20
+    restart: unless-stopped
+
+  # Máquina de teste: usa o DNS da empresa e acessa a intranet pelo nome
+  cliente-teste:
+    image: alpine:3.20
+    container_name: lume-cliente
+    command: ["sleep", "infinity"]
+    dns:
+      - 192.168.30.10
+    depends_on:
+      - dns
+      - web
+    networks:
+      servidores:
+        ipv4_address: 192.168.30.50
+
+  # ---------- EXTRA: DHCP (rodar com: docker compose --profile dhcp up --build) ----------
+  dhcp:
+    build: ./dnsmasq
+    container_name: lume-dhcp
+    command: ["-C", "/etc/dnsmasq.conf"]
+    volumes:
+      - ./dnsmasq/dhcp.conf:/etc/dnsmasq.conf:ro
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lan_producao:
+        ipv4_address: 192.168.20.2
+    profiles: ["dhcp"]
+
+  cliente-dhcp:
+    image: alpine:3.20
+    container_name: lume-cliente-dhcp
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - dhcp
+    command: >
+      sh -c "sleep 3;
+      udhcpc -i eth0 -n -q -f -v;
+      echo '--- enderecos da interface ---';
+      ip -4 addr show eth0;
+      sleep infinity"
+    networks:
+      - lan_producao
+    profiles: ["dhcp"]
+
+networks:
+  servidores:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.30.0/24
+          gateway: 192.168.30.1
+  lan_producao:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.20.0/24
+          ip_range: 192.168.20.0/28   # Docker só usa .0-.15; o DHCP entrega .100-.200
+          gateway: 192.168.20.1
