@@ -117,14 +117,6 @@ os dois serviços principais (DNS e Web) já cumprem o mínimo da atividade.
 
 ## 9. Encerrar
 
-```
+
 docker compose --profile dhcp down
-```
 
-## 10. Dificuldades e decisões técnicas
-
-- Porta 53 ocupada no Windows: o DNS é publicado na 5353 do host.
-- DHCP em Docker Desktop: demonstrado em rede bridge dedicada, sem macvlan.
-- Redes Docker simulam as VLANs; em produção, a separação seria feita no switch (802.1Q) e o
-  roteamento entre VLANs no roteador/firewall, com DHCP relay.
-- Pequena empresa: 4 VLANs bastam e deixam o plano simples de operar e de explicar.
